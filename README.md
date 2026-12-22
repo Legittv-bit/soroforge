@@ -1063,6 +1063,16 @@ both directories are embedded in the binary. A parity test
 or index sets ever diverge, because a schema that drifts between backends means
 an export→import round trip that silently loses data.
 
+```bash
+# SQLite (single file, no server required)
+export DATABASE_URL="sqlite:///soroforge.db"
+soroforge migrate up
+
+# Postgres (team or multi-machine deployment)
+export DATABASE_URL="postgres://soroforge:soroforge@localhost:5432/soroforge?sslmode=disable"
+soroforge migrate up
+```
+
 **When to choose which:** use SQLite when you are one developer or one CI job —
 it removes the Docker prerequisite entirely (`go test ./...` already runs the
 SQLite suite with no external dependency). Use Postgres when multiple people or
