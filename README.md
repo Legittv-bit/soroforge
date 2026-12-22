@@ -916,6 +916,25 @@ A valid token that lacks the required scope gets **403 Forbidden**, not 401:
 the credential is real, the operation simply isn't permitted. A missing or
 unknown token is **401 Unauthorized**.
 
+Example: a read token for a dashboard and a write token for CI, on one server.
+
+```bash
+export DASHBOARD_TOKEN=$(openssl rand -hex 32)
+export CI_TOKEN=$(openssl rand -hex 32)
+export SOROFORGE_API_TOKENS="dashboard:read:$DASHBOARD_TOKEN,ci:write:$CI_TOKEN"
+soroforge serve
+
+# 200: the read token can list tracked contracts.
+curl -s http://localhost:8080/v1/contracts \
+  -H "Authorization: Bearer $DASHBOARD_TOKEN"
+
+# 403: the same token cannot call a write route.
+curl -s -X POST http://localhost:8080/v1/deploy \
+  -H "Authorization: Bearer $DASHBOARD_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"alias":"counter","network":"testnet","dry_run":true}'
+```
+
 The API binds to loopback by default. To serve TLS directly, configure both
 `SOROFORGE_TLS_CERT` and `SOROFORGE_TLS_KEY` (or pass `--tls-cert` and
 `--tls-key`). Configuring only one is an error; TLS uses a minimum version of
