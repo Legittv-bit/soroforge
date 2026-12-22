@@ -13,6 +13,17 @@ SoroForge is a Go CLI and HTTP service for deploying Soroban contracts. Both ent
 - `internal/catalog/` registers confirmed contracts with SoroVault; this integration is best-effort.
 - `internal/netcheck/` checks configured RPC endpoints and passphrases on demand. `internal/readiness/` checks the database and RPC dependencies for `/ready`.
 
+A dry-run deploy walks these packages in order:
+
+```bash
+soroforge deploy counter --network testnet --dry-run
+#   cmd/soroforge/      parses flags and wires the application
+#   internal/config/    loads soroforge.yaml and resolves the network and signer
+#   internal/deploy/    runs the deploy with DryRun set
+#   internal/stellar/   simulates upload and create; nothing is submitted
+#   internal/store/     not called: a dry run records nothing
+```
+
 ## Deployment Lifecycle
 
 ```text
