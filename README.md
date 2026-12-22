@@ -1019,6 +1019,16 @@ curl -X POST 'http://localhost:8080/v1/deploy?async=true' \
 `failed`. On success, `result` is the identical body the synchronous endpoint
 returns; on failure, `error` carries the message instead.
 
+Poll the job until it reaches a terminal state:
+
+```bash
+curl -s 'http://localhost:8080/v1/jobs/6f1c...' \
+  -H "Authorization: Bearer $SOROFORGE_API_TOKEN"
+
+# {"id":"6f1c...","state":"succeeded","alias":"counter","network":"testnet","result":{...}}
+# On failure: {"id":"6f1c...","state":"failed","error":"..."}
+```
+
 Jobs run one at a time **per alias**, across both deploy and upgrade, so two
 operations on one contract cannot race each other. A second job for the same
 alias stays `queued` until the first finishes. Jobs for different aliases run
@@ -1070,6 +1080,15 @@ export DATABASE_URL="sqlite:///./soroforge.db"
 ./bin/soroforge list   # should succeed with an empty history
 ```
 
+
+**Example: set up Postgres for a team or `serve`**
+
+```bash
+docker compose up -d
+export DATABASE_URL="postgres://user:pass@localhost:5432/soroforge"
+./bin/soroforge migrate up
+./bin/soroforge list   # should succeed with an empty history
+```
 
 To move history between backends, use `soroforge history export` on one and
 `soroforge history import` on the other — ids and timestamps carry through.
