@@ -997,8 +997,22 @@ A Helm chart for deploying `soroforge serve` is provided under [`deploy/helm/sor
 - Configures `/health` (liveness) and `/ready` (readiness) probes.
 
 ```bash
+# Create the Secret the chart reads credentials from. Point DATABASE_URL at a
+# Postgres database the cluster can reach.
+kubectl create secret generic soroforge-secrets \
+  --from-literal=DATABASE_URL="postgres://soroforge:soroforge@postgres:5432/soroforge?sslmode=disable" \
+  --from-literal=SOROFORGE_SECRET_KEY="S..." \
+  --from-literal=SOROFORGE_API_TOKEN="$(openssl rand -hex 32)"
+
+# Install the chart with a released image.
 helm install soroforge deploy/helm/soroforge \
-  --set secrets.existingSecret=soroforge-secrets
+  --set secrets.existingSecret=soroforge-secrets \
+  --set image.repository=ghcr.io/soroworks/soroforge \
+  --set image.tag=0.2.0
+
+# Port-forward the Service and check that the API is healthy.
+kubectl port-forward svc/soroforge 8080:8080 &
+curl -fsS http://127.0.0.1:8080/health
 ```
 
 ### Async jobs
